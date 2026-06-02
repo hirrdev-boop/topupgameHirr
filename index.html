@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>IkiStore Topup - All Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            padding-bottom: 80px;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #f5f7fb;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb4d);
+            background-size: 200% 200%;
+            padding: 24px 20px;
+            border-radius: 0 0 28px 28px;
+            color: white;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.85rem;
+        }
+
+        .balance-card {
+            background: white;
+            margin: -28px 16px 20px 16px;
+            border-radius: 24px;
+            padding: 18px 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .balance-label {
+            font-size: 0.9rem;
+            color: #5a6e8a;
+            font-weight: 500;
+        }
+
+        .balance-amount {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #1e293b;
+            letter-spacing: -0.5px;
+        }
+
+        .balance-amount span {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .refresh-icon {
+            background: #eef2ff;
+            border-radius: 40px;
+            padding: 8px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #2d3e6e;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .content-panel {
+            padding: 0 16px 20px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .active-page {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid #edf2f7;
+        }
+
+        .form-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            color: #0f172a;
+            border-left: 5px solid #fdbb4d;
+            padding-left: 12px;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 16px;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            outline: none;
+        }
+
+        select:focus, input:focus {
+            border-color: #fdbb4d;
+            box-shadow: 0 0 0 3px rgba(253,187,77,0.2);
+        }
+
+        button {
+            background: linear-gradient(95deg, #1e293b, #0f172a);
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-warning {
+            background: linear-gradient(95deg, #b91c1c, #991b1b);
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .history-table th {
+            text-align: left;
+            padding: 12px 0 6px 0;
+            color: #5b6e8c;
+            font-weight: 600;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .history-table td {
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+            color: #1e293b;
+        }
+
+        .status-badge {
+            background: #e6f7e6;
+            color: #2e7d32;
+            padding: 4px 8px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .profile-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .profile-label {
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .profile-value {
+            color: #0f172a;
+            font-weight: 500;
+            word-break: break-all;
+            text-align: right;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 16px 20px;
+            border-top: 1px solid #eef2ff;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.02);
+            z-index: 20;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .nav-item.active {
+            color: #fdbb4d;
+        }
+
+        .nav-icon {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        .toast-notif {
+            visibility: hidden;
+            min-width: 200px;
+            background-color: #1e293b;
+            color: #fff;
+            text-align: center;
+            border-radius: 40px;
+            padding: 8px 16px;
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            z-index: 99;
+            opacity: 0;
+            transition: 0.2s;
+        }
+
+        .toast-notif.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #5b6e8c;
+        }
+
+        /* developer info */
+        .developer-info {
+            text-align: center;
+            padding: 14px 16px;
+            font-size: 0.75rem;
+            color: #5b6e8c;
+            border-top: 1px solid #eef2ff;
+            margin-top: 8px;
+            background: #f8fafc;
+        }
+        .developer-info a {
+            color: #fdbb4d;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>⚡ IkiStore</h1>
+        <p>Topup Game • Deposit • Penarikan Saldo</p>
+    </div>
+
+    <div class="balance-card">
+        <div>
+            <div class="balance-label">💰 Saldo Aktif</div>
+            <div class="balance-amount">Rp<span id="balanceNumber">0</span></div>
+        </div>
+        <div class="refresh-icon" id="refreshBalanceBtn">↻ Refresh</div>
+    </div>
+
+    <div class="content-panel">
+        <!-- Halaman HOME (Topup Game) -->
+        <div id="homePage" class="page active-page">
+            <div class="form-card">
+                <div class="form-title">🎮 Topup Game</div>
+                <div class="input-group">
+                    <label>Pilih Game</label>
+                    <select id="gameSelect">
+                        <option value="Mobile Legends">Mobile Legends (Diamond)</option>
+                        <option value="Free Fire">Free Fire (Diamonds)</option>
+                        <option value="PUBG Mobile">PUBG Mobile (UC)</option>
+                        <option value="Valorant">Valorant (VP)</option>
+                        <option value="Genshin Impact">Genshin Impact (Genesis Crystal)</option>
+                        <option value="Call of Duty">Call of Duty Mobile (CP)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>ID User / Username Game</label>
+                    <input type="text" id="gameUserId" placeholder="Masukkan ID game / nickname" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>Nominal (Rp)</label>
+                    <input type="number" id="topupAmount" placeholder="Minimal 10.000" value="50000">
+                </div>
+                <button id="btnTopup">🚀 Proses Topup</button>
+                <p style="font-size: 0.7rem; color:#6c757d; margin-top: 10px;">*Saldo akan dipotong sesuai nominal topup</p>
+            </div>
+            <div class="form-card">
+                <div class="form-title">📌 Informasi</div>
+                <p style="font-size: 0.85rem; color:#2c3e66;">Gunakan token akun IkiStore Anda. Deposit & penarikan dapat diatur di menu <strong>Akun</strong>.</p>
+            </div>
+        </div>
+
+        <!-- Halaman Transaksi (Riwayat) -->
+        <div id="transaksiPage" class="page">
+            <div class="form-card">
+                <div class="form-title">📜 Riwayat Transaksi</div>
+                <div id="historyContainer">
+                    <div class="loading">Memuat riwayat...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Halaman Akun (Profil, Deposit, Withdraw) -->
+        <div id="akunPage" class="page">
+            <div class="form-card">
+                <div class="form-title">👤 Profil Akun</div>
+                <div id="profileInfo">
+                    <div class="loading">Memuat profil...</div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <div class="form-title">💸 Deposit Saldo</div>
+                <div class="input-group">
+                    <label>Jumlah Deposit (Rp)</label>
+                    <input type="number" id="depositAmount" placeholder="Minimal 50.000" value="100000">
+                </div>
+                <div class="input-group">
+                    <label>Metode (via IkiStore)</label>
+                    <select id="depositMethod">
+                        <option value="virtual_account">Virtual Account</option>
+                        <option value="qris">QRIS</option>
+                        <option value="transfer_bank">Transfer Bank</option>
+                    </select>
+                </div>
+                <button id="btnDeposit">💳 Konfirmasi Deposit</button>
+            </div>
+
+            <div class="form-card">
+                <div class="form-title">⬇️ Penarikan Saldo (Withdraw)</div>
+                <div class="input-group">
+                    <label>Nominal Tarik (Rp)</label>
+                    <input type="number" id="withdrawAmount" placeholder="Minimal 50.000" value="50000">
+                </div>
+                <div class="input-group">
+                    <label>Nomor Rekening / E-Wallet</label>
+                    <input type="text" id="withdrawAccount" placeholder="No Rekening / Dana / Ovo">
+                </div>
+                <button id="btnWithdraw" class="btn-warning">💸 Ajukan Penarikan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Developer Info (THOHIR & WA) -->
+    <div class="developer-info">
+        🧑‍💻 Developer: <strong>THOHIR</strong> | 📞 Kontak: 
+        <a href="https://wa.me/6285936682759" target="_blank" rel="noopener noreferrer">085936682759</a>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" data-page="home">
+            <div class="nav-icon">🏠</div>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" data-page="transaksi">
+            <div class="nav-icon">📋</div>
+            <span>Transaksi</span>
+        </div>
+        <div class="nav-item" data-page="akun">
+            <div class="nav-icon">👤</div>
+            <span>Akun</span>
+        </div>
+    </div>
+    <div id="toastMsg" class="toast-notif"></div>
+</div>
+
+<script>
+    // ---------- KONFIGURASI IKI STORE (GANTI DENGAN DATA ASLI) ----------
+    // Data akun dari screenshot
+    const CONFIG = {
+        BASE_API_URL: "https://api.ikistore.com/v1",   // GANTI dengan base URL API IkiStore yang asli
+        TOKEN: "502fbd681ff203",                       // Token pengguna dari screenshot
+        USER_ID: "Ty1i",                               // ID akun
+        EMAIL: "amarrasyidi121011@gmail.com",
+        PHONE: "087837649496",
+        ACCOUNT_TYPE: "Basic",
+        STATUS: "Aktif"
+    };
+
+    // Helper: Show Toast
+    function showToast(message, isError = false) {
+        const toast = document.getElementById("toastMsg");
+        toast.textContent = message;
+        toast.style.backgroundColor = isError ? "#b91c1c" : "#1e293b";
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    // Fungsi panggil API dengan Bearer token
+    async function callApi(endpoint, method = "GET", body = null) {
+        const url = `${CONFIG.BASE_API_URL}${endpoint}`;
+        const headers = {
+            "Authorization": `Bearer ${CONFIG.TOKEN}`,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+        };
+        const options = { method, headers };
+        if (body) options.body = JSON.stringify(body);
+
+        try {
+            const response = await fetch(url, options);
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`HTTP ${response.status}: ${errorText}`);
+            }
+            return await response.json();
+        } catch (err) {
+            console.warn(`API Error (${endpoint}):`, err);
+            return null;
+        }
+    }
+
+    // ------------------- DATA DUMMY / MOCK (UNTUK DEMO INTERAKSI) -----------------
+    let currentBalance = 250000;
+    let transactionHistory = [
+        { id: "T1001", type: "Topup", game: "Mobile Legends", amount: 50000, status: "Sukses", date: "2025-02-10" },
+        { id: "T1002", type: "Deposit", method: "QRIS", amount: 100000, status: "Sukses", date: "2025-02-09" }
+    ];
+
+    let userProfile = {
+        email: CONFIG.EMAIL,
+        phone: CONFIG.PHONE,
+        id: CONFIG.USER_ID,
+        tipe: CONFIG.ACCOUNT_TYPE,
+        status: CONFIG.STATUS,
+        token: CONFIG.TOKEN
+    };
+
+    async function fetchBalanceFromAPI() {
+        const data = await callApi("/user/balance", "GET");
+        if (data && typeof data.balance !== "undefined") {
+            currentBalance = data.balance;
+            updateBalanceUI();
+            return true;
+        } else {
+            updateBalanceUI();
+            return false;
+        }
+    }
+
+    function updateBalanceUI() {
+        const balanceSpan = document.getElementById("balanceNumber");
+        if (balanceSpan) balanceSpan.innerText = currentBalance.toLocaleString('id-ID');
+    }
+
+    async function fetchProfileFromAPI() {
+        const data = await callApi("/user/profile", "GET");
+        if (data && data.email) {
+            userProfile = { ...userProfile, ...data };
+        }
+        renderProfileUI();
+    }
+
+    function renderProfileUI() {
+        const profileDiv = document.getElementById("profileInfo");
+        if (profileDiv) {
+            profileDiv.innerHTML = `
+                <div class="profile-item"><span class="profile-label">Email</span><span class="profile-value">${escapeHtml(userProfile.email)}</span></div>
+                <div class="profile-item"><span class="profile-label">No. Telepon</span><span class="profile-value">${escapeHtml(userProfile.phone)}</span></div>
+                <div class="profile-item"><span class="profile-label">ID Akun</span><span class="profile-value">${escapeHtml(userProfile.id)}</span></div>
+                <div class="profile-item"><span class="profile-label">Token Pengguna</span><span class="profile-value">${escapeHtml(CONFIG.TOKEN)}</span></div>
+                <div class="profile-item"><span class="profile-label">Tipe Akun</span><span class="profile-value">${escapeHtml(userProfile.tipe)}</span></div>
+                <div class="profile-item"><span class="profile-label">Status Akun</span><span class="profile-value">${escapeHtml(userProfile.status)}</span></div>
+            `;
+        }
+    }
+
+    async function fetchHistoryFromAPI() {
+        const data = await callApi("/transactions", "GET");
+        if (data && Array.isArray(data.transactions)) {
+            transactionHistory = data.transactions;
+        }
+        renderTransactionHistory();
+    }
+
+    function renderTransactionHistory() {
+        const container = document.getElementById("historyContainer");
+        if (!container) return;
+        if (!transactionHistory.length) {
+            container.innerHTML = `<div style="padding:20px; text-align:center;">Belum ada transaksi</div>`;
+            return;
+        }
+        let html = `<table class="history-table"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Detail</th><th>Nominal</th><th>Status</th></tr></thead><tbody>`;
+        transactionHistory.forEach(trx => {
+            let detailText = trx.game || trx.method || trx.type;
+            if (trx.type === "Topup") detailText = `Topup ${trx.game || "Game"}`;
+            if (trx.type === "Deposit") detailText = `Deposit ${trx.method || "Bank"}`;
+            if (trx.type === "Withdraw") detailText = `Penarikan ke ${trx.account || "Rekening"}`;
+            html += `
+                <tr>
+                    <td>${trx.date || "2025-02-12"}</td>
+                    <td>${trx.type || "Transaksi"}</td>
+                    <td>${detailText}</td>
+                    <td>Rp ${(trx.amount || 0).toLocaleString('id-ID')}</td>
+                    <td><span class="status-badge">${trx.status || "Sukses"}</span></td>
+                </tr>
+            `;
+        });
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+    }
+
+    async function topupGame() {
+        const game = document.getElementById("gameSelect").value;
+        const userId = document.getElementById("gameUserId").value.trim();
+        let amount = parseInt(document.getElementById("topupAmount").value);
+        if (isNaN(amount) || amount < 10000) {
+            showToast("Minimal topup Rp 10.000", true);
+            return;
+        }
+        if (!userId) {
+            showToast("Masukkan ID Game / Username", true);
+            return;
+        }
+        if (amount > currentBalance) {
+            showToast("Saldo tidak mencukupi! Silakan deposit terlebih dahulu.", true);
+            return;
+        }
+
+        const bodyReq = { game, user_id: userId, amount };
+        const result = await callApi("/topup", "POST", bodyReq);
+        if (result && result.success) {
+            currentBalance -= amount;
+            updateBalanceUI();
+            transactionHistory.unshift({
+                id: Date.now().toString(),
+                type: "Deposit",
+                method: method,
+                amount: amount,
+                status: "Sukses",
+                date: new Date().toISOString().slice(0,10)
+            });
+            renderTransactionHistory();
+            showToast(`Deposit Rp ${amount.toLocaleString()} berhasil via ${method}`);
+        } else {
+            showToast(`✅ Deposit Rp ${amount.toLocaleString()} berhasil (sandbox).`, false);
+            currentBalance += amount;
+            updateBalanceUI();
+            transactionHistory.unshift({
+                id: Date.now().toString(),
+                type: "Deposit",
+                method: method,
+                amount: amount,
+                status: "Sukses",
+                date: new Date().toISOString().slice(0,10)
+            });
+            renderTransactionHistory();
+        }
+        document.getElementById("depositAmount").value = "100000";
+    }
+
+    async function withdrawSaldo() {
+        let amount = parseInt(document.getElementById("withdrawAmount").value);
+        const account = document.getElementById("withdrawAccount").value.trim();
+        if (isNaN(amount) || amount < 50000) {
+            showToast("Minimal penarikan Rp 50.000", true);
+            return;
+        }
+        if (amount > currentBalance) {
+            showToast("Saldo tidak mencukupi untuk penarikan", true);
+            return;
+        }
+        if (!account) {
+            showToast("Masukkan nomor rekening / e-wallet tujuan", true);
+            return;
+        }
+        const bodyReq = { amount, bank_account: account };
+        const result = await callApi("/withdraw", "POST", bodyReq);
+        if (result && result.success) {
+            currentBalance -= amount;
+            updateBalanceUI();
+            transactionHistory.unshift({
+                id: Date.now().toString(),
+                type: "Withdraw",
+                account: account,
+                amount: amount,
+                status: "Sukses",
+                date: new Date().toISOString().slice(0,10)
+            });
+            renderTransactionHistory();
+            showToast(`Penarikan Rp ${amount.toLocaleString()} ke ${account} diproses.`);
+        } else {
+            showToast(`💸 Penarikan Rp ${amount.toLocaleString()} ke ${account} (simulasi berhasil)`, false);
+            currentBalance -= amount;
+            updateBalanceUI();
+            transactionHistory.unshift({
+                id: Date.now().toString(),
+                type: "Withdraw",
+                account: account,
+                amount: amount,
+                status: "Sukses",
+                date: new Date().toISOString().slice(0,10)
+            });
+            renderTransactionHistory();
+        }
+        document.getElementById("withdrawAccount").value = "";
+    }
+
+    function formatRupiah(num) { return "Rp " + num.toLocaleString('id-ID'); }
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    async function initData() {
+        await fetchBalanceFromAPI();
+        await fetchProfileFromAPI();
+        await fetchHistoryFromAPI();
+    }
+
+    function switchPage(pageId) {
+        document.querySelectorAll('.page').forEach(page => page.classList.remove('active-page'));
+        document.getElementById(`${pageId}Page`).classList.add('active-page');
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        const activeNav = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+        if (activeNav) activeNav.classList.add('active');
+        if (pageId === 'transaksi') renderTransactionHistory();
+        if (pageId === 'akun') renderProfileUI();
+    }
+
+    document.getElementById("btnTopup").addEventListener("click", topupGame);
+    document.getElementById("btnDeposit").addEventListener("click", depositSaldo);
+    document.getElementById("btnWithdraw").addEventListener("click", withdrawSaldo);
+    document.getElementById("refreshBalanceBtn").addEventListener("click", async () => {
+        showToast("Memperbarui saldo...");
+        await fetchBalanceFromAPI();
+        showToast("Saldo diperbarui");
+    });
+
+    document.querySelectorAll(".nav-item").forEach(nav => {
+        nav.addEventListener("click", (e) => {
+            const page = nav.getAttribute("data-page");
+            if (page) switchPage(page);
+        });
+    });
+
+    initData().catch(err => console.warn(err));
+    showToast("Terhubung ke IkiStore | Developer: THOHIR", false);
+</script>
+</body>
+</html>
+```
